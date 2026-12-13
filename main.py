@@ -1,27 +1,30 @@
-"""The fridge light reports what it saw at 3 a.m."""
+"""Fridge-light witness statement, delivered as one line."""
 
-import os
+from pathlib import Path
 
-ENTRY = "That's your sister's tiramisu, and 'just checking it's good' is not a serving size — at breakfast you'll blame the dog, who was asleep, unlike your conscience."
-MAX_CHARS = 160  # the gate accepts 1..160 characters
+WITNESS = (
+    "That's your sister's tiramisu, and 'just checking it's good' is not a "
+    "serving size — at breakfast you'll blame the dog, who was asleep, "
+    "unlike your conscience."
+)
+GATE = 160
 
 
 def entry_text():
-    text = ENTRY.strip()
-    assert 1 <= len(text) <= MAX_CHARS, "entry must fit the gate"
-    return text
+    cleaned = " ".join(WITNESS.split())
+    if not 1 <= len(cleaned) <= GATE:
+        raise ValueError(f"line is {len(cleaned)} chars, gate is {GATE}")
+    return cleaned
 
 
-def main():
-    out_dir = "/output"
+def emit():
+    target = Path("/output/entry.txt")
     try:
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "entry.txt")
+        target.parent.mkdir(parents=True, exist_ok=True)
     except OSError:
-        path = "entry.txt"
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(entry_text())
+        target = Path("entry.txt")
+    target.write_text(entry_text(), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    emit()
